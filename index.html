@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make invoices in the browser and save them as PDF. No sign-up, data stays on your device.">
+  <title>Invoice Maker</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="no-print">
+    <h1>Invoice Maker</h1>
+    <div class="bar">
+      <select id="inv-select" aria-label="Invoices"></select>
+      <button id="new-btn">New</button>
+      <button id="dup-btn" class="secondary">Duplicate</button>
+      <button id="del-btn" class="secondary danger">Delete</button>
+      <button id="print-btn">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <form id="editor" class="no-print" autocomplete="off">
+      <details id="biz-box">
+        <summary>Your business</summary>
+        <label>Name <input data-biz="name"></label>
+        <label>Address <textarea data-biz="address" rows="2"></textarea></label>
+        <div class="two"><label>Phone <input data-biz="phone"></label><label>Email <input data-biz="email"></label></div>
+        <div class="two"><label>NTN / Tax ID <input data-biz="taxId"></label><label>Invoice prefix <input data-biz="prefix" maxlength="12"></label></div>
+        <label>Payment details (bank, IBAN, JazzCash...) <textarea data-biz="payment" rows="3"></textarea></label>
+        <label>Logo <input type="file" id="logo-file" accept="image/*"></label>
+        <button type="button" id="logo-clear" class="link">Remove logo</button>
+      </details>
+
+      <fieldset>
+        <legend>Invoice</legend>
+        <div class="two"><label>Number <input data-f="number" required></label>
+          <label>Currency <select data-f="currency" id="currency"></select></label></div>
+        <div class="two"><label>Date <input type="date" data-f="date"></label><label>Due date <input type="date" data-f="dueDate"></label></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Bill to</legend>
+        <label>Saved clients <select id="client-pick"><option value="">Choose a saved client...</option></select></label>
+        <label>Name <input data-f="clientName"></label>
+        <label>Address / details <textarea data-f="clientAddress" rows="2"></textarea></label>
+        <label>Email <input data-f="clientEmail" type="email"></label>
+        <button type="button" id="save-client" class="link">Save this client</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Items</legend>
+        <div id="items"></div>
+        <button type="button" id="add-item" class="secondary">Add item</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Totals</legend>
+        <div class="two">
+          <label>Discount <input type="number" step="any" min="0" data-f="discount"></label>
+          <label>Type <select data-f="discountType"><option value="percent">%</option><option value="fixed">Amount</option></select></label>
+        </div>
+        <div class="two">
+          <label>Tax / GST % <input type="number" step="any" min="0" data-f="taxRate"></label>
+          <label>Tax label <input data-f="taxLabel" placeholder="GST"></label>
+        </div>
+        <div class="two">
+          <label>Shipping <input type="number" step="any" min="0" data-f="shipping"></label>
+          <label>Amount paid <input type="number" step="any" min="0" data-f="amountPaid"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="paid-box"> Mark as paid</label>
+        <label>Notes / terms <textarea data-f="notes" rows="3"></textarea></label>
+      </fieldset>
+
+      <div class="row">
+        <button type="button" id="export-btn" class="secondary">Export all (JSON)</button>
+        <label class="button secondary">Import <input type="file" id="import-file" accept="application/json" hidden></label>
+      </div>
+      <p class="muted">Saved automatically in this browser.</p>
+    </form>
+
+    <article id="paper" aria-label="Invoice preview"></article>
+  </main>
+
+  <script src="invoice.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+[hidden] { display: none !important; }
+:root { --bg: #eef1f5; --card: #fff; --line: #dde2ea; --text: #1c2430; --muted: #6b7686; --accent: #0f766e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { background: #0f172a; color: #fff; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 3; }
+header h1 { font-size: 1.1rem; margin: 0; }
+.bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.bar select { width: auto; margin: 0; min-width: 190px; }
+main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: auto; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+form fieldset, form details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; }
+legend, summary { font-weight: 600; padding: 0 4px; cursor: pointer; }
+details[open] summary { margin-bottom: 10px; }
+label { display: block; font-size: .85rem; margin-bottom: 8px; color: var(--muted); }
+label.check { display: flex; gap: 8px; align-items: center; color: var(--text); }
+label.check input { width: auto; margin: 0; }
+input, select, textarea { width: 100%; padding: 8px 9px; margin-top: 3px; border: 1px solid var(--line); border-radius: 7px; font: inherit; color: var(--text); background: #fff; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.item { display: grid; grid-template-columns: 1fr 64px 92px 28px; gap: 6px; align-items: end; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.item input { margin: 0; }
+.item .x { background: none; color: #b91c1c; border: 0; font-size: 1.2rem; padding: 4px; cursor: pointer; }
+.item .exempt { grid-column: 1 / -1; display: flex; gap: 6px; font-size: .75rem; margin: 0; }
+.item .exempt input { width: auto; }
+button, .button { background: var(--accent); color: #fff; border: 0; border-radius: 7px; padding: 8px 12px; font: inherit; cursor: pointer; display: inline-block; }
+.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+header .secondary { color: #cbd5e1; border-color: #475569; }
+.danger { color: #fca5a5 !important; }
+.link { background: none; color: var(--accent); padding: 0; border: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.muted { color: var(--muted); font-size: .8rem; }
+
+/* the invoice itself */
+#paper { background: #fff; border-radius: 6px; box-shadow: 0 2px 14px rgba(0,0,0,.08); padding: 44px 48px; min-height: 1000px; color: #111; font-size: 13px; }
+.inv-head { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+.inv-head img { max-height: 70px; max-width: 200px; margin-bottom: 8px; }
+.inv-title { text-align: right; }
+.inv-title h2 { font-size: 30px; letter-spacing: 2px; margin: 0; color: var(--accent); }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-top: 6px; }
+.badge.paid { background: #dcfce7; color: #166534; } .badge.overdue { background: #fee2e2; color: #991b1b; }
+.badge.unpaid, .badge.partial { background: #fef3c7; color: #92400e; }
+.pre { white-space: pre-line; }
+.meta { display: flex; justify-content: space-between; margin: 32px 0 20px; gap: 24px; }
+.meta h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; color: #6b7280; letter-spacing: 1px; }
+table.lines { width: 100%; border-collapse: collapse; }
+table.lines th { text-align: left; font-size: 11px; text-transform: uppercase; color: #6b7280; border-bottom: 2px solid #111; padding: 8px 6px; }
+table.lines td { padding: 9px 6px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+table.lines .num { text-align: right; white-space: nowrap; }
+.sums { margin-left: auto; width: 290px; margin-top: 16px; }
+.sums div { display: flex; justify-content: space-between; padding: 4px 6px; }
+.sums .grand { border-top: 2px solid #111; font-weight: 700; font-size: 15px; margin-top: 4px; padding-top: 8px; }
+.words { font-style: italic; color: #4b5563; margin-top: 8px; text-align: right; }
+.foot { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 12px; }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  main { display: block; padding: 0; }
+  #paper { box-shadow: none; padding: 0; min-height: 0; }
+}
