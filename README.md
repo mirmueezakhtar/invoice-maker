@@ -4,7 +4,7 @@
 
 A simple invoice tool that runs in your browser. Fill in your business details once, add items, and print or save the invoice as a PDF. No account, no watermark, and the data never leaves your device.
 
-Made for freelancers and small shops. It handles PKR properly (no paisa, totals in words with lakh and crore, GST line, NTN), and works for USD, GBP, EUR, AED, SAR and INR too.
+Made for freelancers and small shops. It handles PKR properly (whole rupees unless there are paisa, totals in words with lakh and crore, GST line, NTN), and works for USD, GBP, EUR, AED, SAR and INR too.
 
 ## Features
 
@@ -18,6 +18,8 @@ Made for freelancers and small shops. It handles PKR properly (no paisa, totals 
 - Status badge: unpaid, partial, paid, overdue
 - Amount in words for PKR ("Rupees One lakh twelve thousand five hundred twenty only")
 - Duplicate an invoice for repeat work
+- Report per year: invoiced, received, open, overdue and tax, month by month and per currency
+- CSV export of all invoices for Excel or your accountant
 - Print-ready A4 layout. Use "Save as PDF" in the print dialog to get a PDF
 - Everything saved in the browser, with JSON export and import for backups
 - Works offline after the first visit
@@ -51,7 +53,7 @@ All money is handled as whole minor units (paisa or cents) inside the code, so y
 ```
 index.html  layout
 style.css   screen and print styles
-invoice.js  totals, numbering, status and amount in words (no DOM, tested)
+invoice.js  totals, numbering, status, report, checking of imports (no DOM, tested)
 app.js      editor, preview, storage
 sw.js       offline cache
 ```
@@ -67,12 +69,8 @@ node --test
 - Data is only in this browser. Export JSON regularly if the invoices matter.
 - One tax rate per invoice (plus tax-free items). Two different taxes on the same invoice is not supported yet.
 - No email sending; download the PDF and attach it yourself.
-
-## Things I want to add
-
-- Recurring invoices
-- Simple income report per month
-- Urdu labels option
+- The report counts an invoice in the month of its date, also when the money comes later.
+- It is not connected to FBR. For digital invoices of registered businesses you need certified software.
 
 ## License
 
