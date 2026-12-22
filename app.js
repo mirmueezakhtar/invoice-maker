@@ -8,19 +8,23 @@
 
   var db = load();
   function load() {
-    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.invoices)) return d; } catch (e) { /* first run */ }
+    try { var d = JSON.parse(localStorage.getItem(KEY)); if (d) return Invoice.clean(d); } catch (e) { /* first run */ }
     return { business: { name: "", address: "", phone: "", email: "", taxId: "", prefix: "INV", payment: "", logo: "" }, clients: [], invoices: [], current: null };
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(db)); }
-    catch (e) { alert("Could not save. The logo may be too large for browser storage, try a smaller image."); }
+    catch (e) { $("saved").textContent = "Not saved! The storage of this browser is full or blocked. Export your data now."; $("saved").className = "error"; return; }
+    $("saved").textContent = "Saved automatically in this browser.";
+    $("saved").className = "muted";
   }
 
   function blankInvoice() {
-    var last = db.invoices.map(function (i) { return i.number; }).sort().pop();
+    var year = new Date().getFullYear(), prefix = db.business.prefix || "INV";
+    var last = Invoice.lastNumber(db.invoices.map(function (i) { return i.number; }), prefix, year);
     var prev = db.invoices[db.invoices.length - 1];
+    if (!last && prev && prev.number.indexOf(prefix + "-") !== 0) last = prev.number;   // own numbers like A-17 go on with A-18
     return {
-      id: Date.now().toString(36), number: Invoice.nextNumber(last, db.business.prefix || "INV", new Date().getFullYear()),
+      id: Date.now().toString(36), number: Invoice.nextNumber(last, prefix, year),
       date: today(), dueDate: plusDays(today(), 14), currency: prev ? prev.currency : "PKR",
       clientName: "", clientAddress: "", clientEmail: "", items: [{ desc: "", qty: 1, price: 0 }],
       discount: 0, discountType: "percent", taxRate: prev ? prev.taxRate : 0, taxLabel: prev ? prev.taxLabel : "GST",
@@ -105,6 +109,7 @@
     var file = e.target.files[0];
     if (!file) return;
     var img = new Image();
+    img.onerror = function () { alert("This file is not an image the browser can read."); };
     img.onload = function () {
       // shrink so it fits in localStorage
       var scale = Math.min(1, 400 / img.width, 160 / img.height);
@@ -115,6 +120,7 @@
       save(); renderPaper(); URL.revokeObjectURL(img.src);
     };
     img.src = URL.createObjectURL(file);
+    e.target.value = "";
   });
   $("logo-clear").addEventListener("click", function () { db.business.logo = ""; save(); renderPaper(); });
 
@@ -145,10 +151,13 @@
       (t.shipping ? "<div><span>Shipping</span><span>" + f(t.shipping) + "</span></div>" : "") +
       '<div class="grand"><span>Total</span><span>' + f(t.total) + "</span></div>" +
       (t.paid ? "<div><span>Paid</span><span>- " + f(t.paid) + '</span></div><div class="grand"><span>Balance due</span><span>' + f(t.balance) + "</span></div>" : "") +
-      "</div>" + (c === "PKR" ? '<div class="words">Rupees ' + esc(Invoice.inWords(t.total)) + " only</div>" : "") +
+      "</div>" + (c === "PKR" ? '<div class="words">' + esc(Invoice.amountInWords(t.total)) + "</div>" : "") +
       '<div class="foot"><div><h4>Payment details</h4><div class="pre">' + esc(b.payment || "-") + "</div></div>" +
       '<div><h4>Notes</h4><div class="pre">' + esc(inv.notes) + "</div></div></div>";
-    document.title = inv.number + (inv.clientName ? " - " + inv.clientName : "");
+    var twice = db.invoices.filter(function (i) { return i.number === inv.number; }).length > 1;
+    $("number-warn").textContent = twice ? "Another invoice has this number too." : "";
+    // the browser uses the title as the name of the PDF
+    document.title = (inv.number || "invoice") + (inv.clientName ? " - " + inv.clientName : "");
     renderSelect();
   }
 
@@ -183,16 +192,44 @@
     a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
     a.download = "invoices-" + today() + ".json"; a.click();
   });
+  $("csv-btn").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + Invoice.toCsv(db.invoices, today())], { type: "text/csv" }));
+    a.download = "invoices-" + today() + ".csv"; a.click();
+  });
+
+  // ---------- report ----------
+  function renderReport() {
+    var years = db.invoices.map(function (i) { return (i.date || "").slice(0, 4); }).concat(today().slice(0, 4)).filter(Boolean);
+    years = years.filter(function (y, i) { return years.indexOf(y) === i; }).sort().reverse();
+    var sel = $("report-year"), year = years.indexOf(sel.value) >= 0 ? sel.value : years[0];
+    sel.length = 0;
+    years.forEach(function (y) { sel.add(new Option(y, y)); });
+    sel.value = year;
+    var rep = Invoice.report(db.invoices, year, today()), html = "";
+    Object.keys(rep).sort().forEach(function (c) {
+      var x = rep[c], f = function (n) { return esc(Invoice.format(n, c)); };
+      html += '<h3>' + c + '</h3><dl class="numbers">' + [["Invoiced", x.invoiced], ["Received", x.paid], ["Open", x.open], ["Overdue", x.overdue], ["Tax", x.tax]].map(function (p) {
+        return "<div><dt>" + p[0] + "</dt><dd>" + f(p[1]) + "</dd></div>";
+      }).join("") + '</dl><table class="lines"><thead><tr><th>Month</th><th class="num">Invoices</th><th class="num">Invoiced</th><th class="num">Received</th></tr></thead><tbody>' +
+        x.months.map(function (m, i) {
+          return m.count ? "<tr><td>" + new Date(2000, i, 1).toLocaleDateString("en", { month: "long" }) + '</td><td class="num">' + m.count + '</td><td class="num">' + f(m.invoiced) + '</td><td class="num">' + f(m.paid) + "</td></tr>" : "";
+        }).join("") + "</tbody></table>";
+    });
+    $("report-body").innerHTML = html || "<p>No invoices with an amount in this year.</p>";
+  }
+  $("report-btn").addEventListener("click", function () { renderReport(); $("report").showModal(); });
+  $("report-year").addEventListener("change", renderReport);
   $("import-file").addEventListener("change", function (e) {
     var file = e.target.files[0];
     if (!file) return;
     file.text().then(function (txt) {
-      var d = JSON.parse(txt);
-      if (!Array.isArray(d.invoices) || !d.business) throw new Error();
+      var d = Invoice.clean(JSON.parse(txt));
       if (!confirm("Replace all current invoices with " + d.invoices.length + " from the file?")) return;
       db = d; if (!db.invoices.length) db.invoices.push(blankInvoice());
-      open(db.current || db.invoices[0].id); renderClients();
-    }).catch(function () { alert("That is not an Invoice Maker export."); });
+      if (!cur()) db.current = db.invoices[db.invoices.length - 1].id;
+      open(db.current); renderClients();
+    }).catch(function (e) { alert(e instanceof SyntaxError ? "This is not an Invoice Maker export" : e.message); });
     e.target.value = "";
   });
 
@@ -203,5 +240,14 @@
   if (!db.business.name) $("biz-box").open = true;
   renderClients();
   open(db.current);
+  // a second tab must not save old data over new data
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY) return;
+    var here = db.current;
+    db = load();
+    db.current = here;
+    if (!cur()) { if (!db.invoices.length) return; db.current = db.invoices[db.invoices.length - 1].id; }
+    fillEditor(); renderPaper(); renderClients();
+  });
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js");
 })();

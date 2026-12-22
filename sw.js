@@ -1,4 +1,4 @@
-var CACHE = "invoice-maker-v1";
+var CACHE = "invoice-maker-v2";
 var FILES = ["./", "index.html", "style.css", "invoice.js", "app.js", "manifest.json", "icon.svg"];
 
 self.addEventListener("install", function (e) {

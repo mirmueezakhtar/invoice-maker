@@ -17,6 +17,7 @@
       <button id="new-btn">New</button>
       <button id="dup-btn" class="secondary">Duplicate</button>
       <button id="del-btn" class="secondary danger">Delete</button>
+      <button id="report-btn" class="secondary">Report</button>
       <button id="print-btn">Print / Save PDF</button>
     </div>
   </header>
@@ -36,7 +37,7 @@
 
       <fieldset>
         <legend>Invoice</legend>
-        <div class="two"><label>Number <input data-f="number" required></label>
+        <div class="two"><label>Number <input data-f="number" required><small id="number-warn" class="error"></small></label>
           <label>Currency <select data-f="currency" id="currency"></select></label></div>
         <div class="two"><label>Date <input type="date" data-f="date"></label><label>Due date <input type="date" data-f="dueDate"></label></div>
       </fieldset>
@@ -76,13 +77,20 @@
 
       <div class="row">
         <button type="button" id="export-btn" class="secondary">Export all (JSON)</button>
+        <button type="button" id="csv-btn" class="secondary">CSV</button>
         <label class="button secondary">Import <input type="file" id="import-file" accept="application/json" hidden></label>
       </div>
-      <p class="muted">Saved automatically in this browser.</p>
+      <p class="muted" id="saved" role="status">Saved automatically in this browser.</p>
     </form>
 
     <article id="paper" aria-label="Invoice preview"></article>
   </main>
+
+  <dialog id="report" class="no-print">
+    <form method="dialog" class="row"><h2>Report</h2><select id="report-year" aria-label="Year"></select><button class="secondary">Close</button></form>
+    <div id="report-body"></div>
+  </dialog>
+  <p class="muted no-print foot-link"><a href="https://github.com/mirmueezakhtar/invoice-maker">Source code</a></p>
 
   <script src="invoice.js"></script>
   <script src="app.js"></script>

@@ -7,7 +7,7 @@ header h1 { font-size: 1.1rem; margin: 0; }
 .bar { display: flex; gap: 6px; flex-wrap: wrap; }
 .bar select { width: auto; margin: 0; min-width: 190px; }
 main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: auto; }
-@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } .bar, .bar select { max-width: 100%; } }
 form fieldset, form details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; }
 legend, summary { font-weight: 600; padding: 0 4px; cursor: pointer; }
 details[open] summary { margin-bottom: 10px; }
@@ -58,3 +58,12 @@ table.lines .num { text-align: right; white-space: nowrap; }
   main { display: block; padding: 0; }
   #paper { box-shadow: none; padding: 0; min-height: 0; }
 }
+
+.error { color: #b91c1c; font-size: .8rem; }
+dialog { border: 0; border-radius: 12px; padding: 20px; width: min(680px, calc(100vw - 24px)); max-height: 90vh; }
+dialog::backdrop { background: rgba(15, 23, 42, .5); }
+dialog h2 { margin: 0 auto 0 0; font-size: 1.15rem; } dialog form select { width: auto; margin: 0; } dialog h3 { margin: 18px 0 4px; }
+.numbers { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 8px 0; } .numbers dt { color: var(--muted); font-size: .8rem; } .numbers dd { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.foot-link { text-align: center; padding-bottom: 16px; } .foot-link a { color: inherit; }
+@media (max-width: 600px) { #paper { padding: 22px 16px; min-height: 0; overflow-x: auto; } .sums { width: 100%; max-width: 290px; } }
+@media print { table.lines tr, .sums, .foot { break-inside: avoid; } }
