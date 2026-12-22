@@ -59,3 +59,48 @@ test("amount in words with lakh and crore", () => {
   assert.strictEqual(I.inWords(12345678), "One crore twenty three lakh forty five thousand six hundred seventy eight");
   assert.strictEqual(I.inWords(0), "Zero");
 });
+
+const inv = (o) => ({ currency: "PKR", date: "2026-03-05", dueDate: "2026-03-20", number: "INV-2026-001", clientName: "A", items: [{ qty: 1, price: 1000 }], ...o });
+
+test("paisa are shown when there are some", () => {
+  assert.strictEqual(I.format(1500, "PKR"), "Rs 1,500");
+  assert.strictEqual(I.format(99.5, "PKR"), "Rs 99.50");
+  assert.strictEqual(I.format(0.1 + 0.2, "USD"), "$ 0.30");
+  assert.strictEqual(I.amountInWords(125000.5), "Rupees One lakh twenty five thousand and fifty paisa only");
+  assert.strictEqual(I.amountInWords(7), "Rupees Seven only");
+});
+
+test("empty and wrong fields count as zero", () => {
+  const t = I.totals({ currency: "PKR", items: [{ qty: "x", price: 5 }, { qty: 1, price: 10 }], discountType: "fixed", discount: -5, taxRate: "abc" });
+  assert.deepStrictEqual([t.subtotal, t.discount, t.tax, t.total], [10, 0, 0, 10]);
+});
+
+test("the next number after 999, and only of this year and prefix", () => {
+  const all = ["INV-2026-999", "INV-2026-1000", "INV-2025-5000", "X-2026-7000", "INV-2026-12b"];
+  assert.strictEqual(I.lastNumber(all, "INV", 2026), "INV-2026-1000");
+  assert.strictEqual(I.nextNumber(I.lastNumber(all, "INV", 2026), "INV", 2026), "INV-2026-1001");
+  assert.strictEqual(I.nextNumber(I.lastNumber(all, "INV", 2027), "INV", 2027), "INV-2027-001");
+  assert.strictEqual(I.nextNumber("A-17", "INV", 2026), "A-18");
+});
+
+test("report per currency and month", () => {
+  const r = I.report([inv(), inv({ status: "paid", date: "2026-04-01", taxRate: 10 }), inv({ amountPaid: 400, dueDate: "2099-01-01" }), inv({ currency: "USD" }), inv({ date: "2025-01-01" }), inv({ items: [] })], 2026, "2026-12-01");
+  assert.deepStrictEqual(Object.keys(r), ["PKR", "USD"]);
+  const { months, ...sum } = r.PKR;
+  assert.deepStrictEqual(sum, { invoiced: 3100, paid: 1500, open: 1600, overdue: 1000, tax: 100, count: 3 });
+  assert.deepStrictEqual(months[2], { invoiced: 2000, paid: 400, count: 2 });
+});
+
+test("csv", () => {
+  const csv = I.toCsv([inv({ clientName: '=x, "y"' })], "2026-12-01").split("\r\n");
+  assert.strictEqual(csv[1], 'INV-2026-001,2026-03-05,2026-03-20,"\'=x, ""y""",PKR,1000,0,0,0,1000,0,overdue');
+});
+
+test("an imported file can not bring code into the page", () => {
+  const d = I.clean({ business: { name: "B", logo: 'x" onerror="alert(1)' }, invoices: [{ currency: "<b>", date: "<i>", items: null, status: "x" }, { id: "i0" }], clients: [null, { name: "C" }] });
+  assert.strictEqual(d.business.logo, "");
+  assert.deepStrictEqual([d.invoices[0].currency, d.invoices[0].date, d.invoices[0].items.length, d.invoices[0].status], ["PKR", "", 1, "unpaid"]);
+  assert.notStrictEqual(d.invoices[0].id, d.invoices[1].id);
+  assert.strictEqual(I.clean({ business: { logo: "data:image/png;base64,AAAA" }, invoices: [] }).business.logo, "data:image/png;base64,AAAA");
+  assert.throws(() => I.clean({ invoices: [] }));
+});
